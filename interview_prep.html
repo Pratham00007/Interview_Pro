@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InterviewOS — Know Before You Go</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: rgba(255,255,255,0.07);
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #e8e8f0;
+    --muted: #6b6b7e;
+    --glow: 0 0 40px rgba(0,229,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 2px; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 16px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(10,10,15,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.5px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .logo-dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.8); }
+  }
+
+  .nav-tabs {
+    display: flex; gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+  }
+
+  .nav-tab {
+    padding: 7px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: all 0.2s;
+    border: none;
+    background: transparent;
+  }
+
+  .nav-tab.active {
+    background: var(--accent2);
+    color: white;
+    box-shadow: 0 0 20px rgba(124,58,237,0.4);
+  }
+
+  .nav-tab:hover:not(.active) { color: var(--text); }
+
+  .user-badge {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 14px 6px 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    cursor: pointer;
+  }
+
+  .avatar {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+  }
+
+  /* PAGES */
+  .page { display: none; padding: 80px 0 40px; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* HERO / SEARCH PAGE */
+  #page-home {
+    display: none;
+    align-items: center; justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 80px 32px 40px;
+  }
+  #page-home.active { display: flex; }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px;
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 40px;
+    font-size: 12px;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 32px;
+    letter-spacing: 0.5px;
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 7vw, 80px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+    max-width: 800px;
+  }
+
+  .hero-title span { color: var(--accent); }
+
+  .hero-sub {
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 500px;
+    line-height: 1.7;
+    margin-bottom: 48px;
+    font-weight: 300;
+  }
+
+  .search-box {
+    width: 100%; max-width: 580px;
+    position: relative;
+    margin-bottom: 48px;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 18px 60px 18px 56px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    color: var(--text);
+    font-size: 16px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: all 0.3s;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+  }
+
+  .search-icon {
+    position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-size: 20px;
+  }
+
+  .search-btn {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    padding: 10px 20px;
+    background: var(--accent2);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .search-btn:hover { background: #6d28d9; transform: translateY(-50%) scale(1.02); }
+
+  .company-chips {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    max-width: 600px;
+  }
+
+  .chip {
+    padding: 8px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .chip-icon { font-size: 16px; }
+
+  /* COMPANY DASHBOARD */
+  #page-company { padding: 80px 32px 40px; }
+
+  .breadcrumb {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  .breadcrumb span { cursor: pointer; }
+  .breadcrumb span:hover { color: var(--accent); }
+  .breadcrumb-sep { color: var(--border); }
+
+  .company-header {
+    display: flex; align-items: flex-start; gap: 24px;
+    margin-bottom: 40px;
+    padding: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .company-header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(124,58,237,0.05) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .company-logo-big {
+    width: 72px; height: 72px;
+    background: white;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+    flex-shrink: 0;
+  }
+
+  .company-meta h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+
+  .company-tags {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .tag {
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .tag-tech { background: rgba(0,229,255,0.1); color: var(--accent); }
+  .tag-remote { background: rgba(16,185,129,0.1); color: var(--green); }
+  .tag-rating { background: rgba(245,158,11,0.1); color: var(--accent3); }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .stat-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* TABS */
+  .content-tabs {
+    display: flex; gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+
+  .ctab {
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .ctab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .ctab:hover:not(.active) { color: var(--text); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ROUNDS */
+  .rounds-list { display: flex; flex-direction: column; gap: 16px; }
+
+  .round-card {
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .round-card:hover {
+    border-color: var(--accent);
+    transform: translateX(4px);
+    box-shadow: var(--glow);
+  }
+
+  .round-card::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent2);
+    border-radius: 3px 0 0 3px;
+  }
+
+  .round-card.active-round::before { background: var(--green); }
+
+  .round-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .round-num {
+    width: 32px; height: 32px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  .round-title-row { display: flex; align-items: center; }
+
+  .round-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .round-badge {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(124,58,237,0.2);
+    color: var(--accent2);
+  }
+
+  .round-desc { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+
+  .round-topics {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+
+  .topic-pill {
+    padding: 4px 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .round-actions {
+    display: flex; gap: 8px; margin-top: 16px;
+  }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-primary {
+    background: var(--accent2);
+    color: white;
+  }
+  .btn-primary:hover { background: #6d28d9; transform: scale(1.02); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid rgba(0,229,255,0.3);
+  }
+  .btn-outline:hover { background: rgba(0,229,255,0.05); }
+
+  .btn-mock {
+    background: rgba(16,185,129,0.15);
+    color: var(--green);
+    border: 1px solid rgba(16,185,129,0.3);
+  }
+  .btn-mock:hover { background: rgba(16,185,129,0.25); }
+
+  /* CULTURE */
+  .culture-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+
+  .culture-card {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+
+  .culture-icon { font-size: 28px; margin-bottom: 10px; }
+  .culture-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+  .culture-text { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  .sentiment-bar {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+
+  .sentiment-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+
+  /* QUESTIONS */
+  .questions-grid { display: flex; flex-direction: column; gap: 12px; }
+
+  .q-card {
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex; align-items: flex-start; gap: 16px;
+    transition: all 0.2s;
+  }
+
+  .q-card:hover { border-color: rgba(124,58,237,0.4); }
+
+  .q-prob {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .prob-high { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .prob-med { background: rgba(245,158,11,0.15); color: var(--accent3); border: 1px solid rgba(245,158,11,0.3); }
+  .prob-low { background: rgba(107,107,126,0.15); color: var(--muted); border: 1px solid var(--border); }
+
+  .q-content { flex: 1; }
+  .q-text { font-size: 14px; font-weight: 500; margin-bottom: 6px; line-height: 1.5; }
+  .q-meta { display: flex; gap: 8px; align-items: center; }
+  .q-type { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--muted); }
+
+  .lc-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px;
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 4px;
+    color: var(--accent3);
+    font-size: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    font-family: 'JetBrains Mono', monospace;
+    transition: all 0.2s;
+  }
+  .lc-link:hover { background: rgba(245,158,11,0.2); }
+
+  /* PREP TRACKER */
+  .prep-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .progress-ring-wrap {
+    display: flex; align-items: center; gap: 20px;
+    padding: 20px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 24px;
+  }
+
+  .ring-svg { transform: rotate(-90deg); }
+
+  .ring-track { fill: none; stroke: var(--surface2); stroke-width: 6; }
+  .ring-fill {
+    fill: none; stroke: var(--accent); stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 157;
+    stroke-dashoffset: 47;
+    transition: stroke-dashoffset 1.5s ease;
+  }
+
+  .ring-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    fill: var(--accent);
+  }
+
+  .skill-rows { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+
+  .skill-row { display: flex; align-items: center; gap: 12px; }
+  .skill-name { font-size: 13px; width: 120px; flex-shrink: 0; }
+  .skill-track {
+    flex: 1; height: 6px;
+    background: var(--surface2);
+    border-radius: 3px; overflow: hidden;
+  }
+  .skill-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 1.2s ease;
+  }
+  .skill-pct { font-size: 12px; color: var(--muted); font-family: 'JetBrains Mono', monospace; width: 36px; text-align: right; }
+
+  /* MOCK INTERVIEW PAGE */
+  #page-mock { padding: 80px 32px 40px; max-width: 900px; margin: 0 auto; }
+
+  .mock-setup {
+    text-align: center;
+    padding: 60px 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    margin-bottom: 32px;
+  }
+
+  .mock-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+
+  .mock-sub { font-size: 15px; color: var(--muted); margin-bottom: 40px; }
+
+  .round-selector {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    margin-bottom: 32px;
+    text-align: left;
+  }
+
+  .rs-card {
+    padding: 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .rs-card:hover, .rs-card.selected {
+    border-color: var(--accent2);
+    background: rgba(124,58,237,0.1);
+  }
+
+  .rs-icon { font-size: 24px; margin-bottom: 8px; }
+  .rs-name { font-size: 13px; font-weight: 600; }
+  .rs-desc { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* MOCK INTERVIEW ACTIVE */
+  .mock-active { display: none; }
+  .mock-active.show { display: block; }
+
+  .interview-arena {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; margin-bottom: 16px;
+  }
+
+  .video-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    aspect-ratio: 16/9;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .interviewer-box {
+    border-color: rgba(124,58,237,0.3);
+    background: linear-gradient(135deg, rgba(124,58,237,0.05), var(--surface));
+  }
+
+  .video-label {
+    position: absolute; bottom: 12px; left: 12px;
+    padding: 4px 10px;
+    background: rgba(0,0,0,0.6);
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+  }
+
+  .ai-avatar {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .speaking-indicator {
+    display: flex; gap: 3px; align-items: flex-end; height: 20px;
+  }
+
+  .speaking-bar {
+    width: 3px; background: var(--accent);
+    border-radius: 2px;
+    animation: speak 0.8s ease-in-out infinite;
+  }
+
+  .speaking-bar:nth-child(2) { animation-delay: 0.1s; }
+  .speaking-bar:nth-child(3) { animation-delay: 0.2s; }
+  .speaking-bar:nth-child(4) { animation-delay: 0.3s; }
+  .speaking-bar:nth-child(5) { animation-delay: 0.1s; }
+
+  @keyframes speak {
+    0%, 100% { height: 4px; }
+    50% { height: 16px; }
+  }
+
+  .user-video-box {
+    position: relative;
+  }
+
+  .proctoring-badge {
+    position: absolute; top: 12px; right: 12px;
+    padding: 4px 10px;
+    background: rgba(16,185,129,0.2);
+    border: 1px solid rgba(16,185,129,0.4);
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--green);
+    display: flex; align-items: center; gap: 4px;
+  }
+
+  .proctor-dot {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+
+  .question-box {
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 16px;
+  }
+
+  .q-label {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .q-label::before {
+    content: '';
+    width: 20px; height: 1px;
+    background: var(--accent2);
+  }
+
+  .question-text {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.6;
+  }
+
+  .answer-controls {
+    display: flex; gap: 12px; align-items: center;
+  }
+
+  .record-btn {
+    width: 48px; height: 48px;
+    background: var(--red);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    transition: all 0.2s;
+    box-shadow: 0 0 20px rgba(239,68,68,0.3);
+    animation: pulse-red 2s infinite;
+  }
+
+  @keyframes pulse-red {
+    0%, 100% { box-shadow: 0 0 20px rgba(239,68,68,0.3); }
+    50% { box-shadow: 0 0 35px rgba(239,68,68,0.5); }
+  }
+
+  .record-btn:hover { transform: scale(1.1); }
+
+  .timer-display {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .next-btn-mock {
+    margin-left: auto;
+    padding: 12px 28px;
+    background: var(--accent2);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .next-btn-mock:hover { background: #6d28d9; }
+
+  /* FEEDBACK PAGE */
+  .feedback-section { display: none; }
+  .feedback-section.show { display: block; }
+
+  .feedback-card {
+    padding: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  .score-display {
+    display: flex; align-items: center; gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  .score-circle {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background: conic-gradient(var(--green) 0% 72%, var(--surface2) 72% 100%);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+
+  .score-inner {
+    width: 70px; height: 70px;
+    background: var(--surface);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+  }
+
+  .score-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--green);
+    line-height: 1;
+  }
+
+  .score-max { font-size: 10px; color: var(--muted); }
+
+  .feedback-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  .metric {
+    text-align: center;
+    padding: 16px;
+    background: var(--surface2);
+    border-radius: 12px;
+  }
+
+  .metric-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .metric-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .feedback-qa { display: flex; flex-direction: column; gap: 16px; }
+
+  .qa-item {
+    padding: 20px;
+    background: var(--surface2);
+    border-radius: 12px;
+    border-left: 3px solid var(--border);
+  }
+
+  .qa-item.correct { border-left-color: var(--green); }
+  .qa-item.improve { border-left-color: var(--accent3); }
+
+  .qa-q { font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+  .qa-given { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .qa-given span { color: var(--text); }
+  .qa-ideal { font-size: 12px; color: var(--green); }
+  .qa-tip { font-size: 11px; color: var(--accent3); margin-top: 8px; font-style: italic; }
+
+  /* GRID LAYOUT */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+  /* FLOATING PARTICLES */
+  .particles {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: var(--accent);
+    border-radius: 50%;
+    opacity: 0;
+    animation: drift linear infinite;
+  }
+  @keyframes drift {
+    0% { opacity: 0; transform: translateY(100vh) translateX(0); }
+    10% { opacity: 0.5; }
+    90% { opacity: 0.5; }
+    100% { opacity: 0; transform: translateY(-100px) translateX(50px); }
+  }
+
+  /* SECTION HEADERS */
+  .sec-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px;
+  }
+  .sec-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .sec-line { flex: 1; height: 1px; background: var(--border); }
+
+  /* GLOW LINES */
+  .glow-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.3;
+    margin: 32px 0;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .culture-grid { grid-template-columns: 1fr; }
+    .round-selector { grid-template-columns: 1fr; }
+    .interview-arena { grid-template-columns: 1fr; }
+    .feedback-metrics { grid-template-columns: repeat(2, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  /* ANIMATION UTILS */
+  .fade-in {
+    animation: fadeIn 0.4s ease forwards;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* EMPTY STATE */
+  .mock-setup-inner { max-width: 600px; margin: 0 auto; }
+
+  .start-interview-btn {
+    padding: 16px 40px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none;
+    border-radius: 14px;
+    color: var(--bg);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    transition: all 0.3s;
+    box-shadow: 0 0 40px rgba(0,229,255,0.2);
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+  .start-interview-btn:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 60px rgba(0,229,255,0.35);
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<!-- PARTICLES -->
+<div class="particles" id="particles"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    InterviewOS
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('home')">🔍 Explore</button>
+    <button class="nav-tab" onclick="showPage('company')">🏢 Company</button>
+    <button class="nav-tab" onclick="showPage('mock')">🎤 Mock</button>
+    <button class="nav-tab" onclick="showPage('feedback')">📊 Feedback</button>
+  </div>
+
+  <div class="user-badge">
+    <div class="avatar">R</div>
+    <span style="font-size:13px;font-weight:500">Rahul</span>
+    <span style="color:var(--muted);font-size:12px">▾</span>
+  </div>
+</nav>
+
+<!-- ============ PAGE: HOME ============ -->
+<div id="page-home" class="page active">
+  <div class="hero-tag">✦ AI-Powered Interview Prep Platform</div>
+  <h1 class="hero-title">Know the company<br>before you <span>walk in</span></h1>
+  <p class="hero-sub">Company-specific interview prep — rounds, culture, verified questions, adaptive materials, and AI mock interviews in one place.</p>
+
+  <div class="search-box">
+    <span class="search-icon">🔎</span>
+    <input class="search-input" placeholder="Search company (e.g. Google, Microsoft, Flipkart...)" id="mainSearch" onkeydown="if(event.key==='Enter')goCompany()">
+    <button class="search-btn" onclick="goCompany()">Search →</button>
+  </div>
+
+  <div class="company-chips">
+    <div class="chip" onclick="goCompanyName('Google')"><span class="chip-icon">🔍</span> Google</div>
+    <div class="chip" onclick="goCompanyName('Microsoft')"><span class="chip-icon">🪟</span> Microsoft</div>
+    <div class="chip" onclick="goCompanyName('Amazon')"><span class="chip-icon">📦</span> Amazon</div>
+    <div class="chip" onclick="goCompanyName('Flipkart')"><span class="chip-icon">🛒</span> Flipkart</div>
+    <div class="chip" onclick="goCompanyName('Swiggy')"><span class="chip-icon">🍔</span> Swiggy</div>
+    <div class="chip" onclick="goCompanyName('Zomato')"><span class="chip-icon">🍕</span> Zomato</div>
+    <div class="chip" onclick="goCompanyName('Paytm')"><span class="chip-icon">💰</span> Paytm</div>
+    <div class="chip" onclick="goCompanyName('Meta')"><span class="chip-icon">👁</span> Meta</div>
+  </div>
+</div>
+
+<!-- ============ PAGE: COMPANY ============ -->
+<div id="page-company" class="page">
+<div class="container">
+
+  <div class="breadcrumb">
+    <span onclick="showPage('home')">🏠 Home</span>
+    <span class="breadcrumb-sep">›</span>
+    <span style="color:var(--text)" id="breadcompany">Google</span>
+  </div>
+
+  <!-- Company Header -->
+  <div class="company-header fade-in">
+    <div class="company-logo-big" id="compLogo">🔍</div>
+    <div class="company-meta" style="flex:1">
+      <h1 id="compName">Google LLC</h1>
+      <p style="color:var(--muted);font-size:13px;margin-top:4px">Search & AI · Mountain View, CA · 140,000+ employees</p>
+      <div class="company-tags">
+        <span class="tag tag-tech">🏭 FAANG</span>
+        <span class="tag tag-remote">🌐 Hybrid</span>
+        <span class="tag tag-rating">⭐ 4.3 Glassdoor</span>
+        <span class="tag" style="background:rgba(0,229,255,0.1);color:var(--accent)">📈 Actively Hiring</span>
+      </div>
+    </div>
+    <div style="text-align:right;flex-shrink:0">
+      <button class="btn btn-primary" onclick="showPage('mock')" style="font-size:13px;padding:12px 20px">🎤 Start Mock</button>
+      <p style="font-size:11px;color:var(--muted);margin-top:8px">AI-powered simulation</p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row fade-in">
+    <div class="stat-card"><div class="stat-val" id="sv1">6</div><div class="stat-label">Interview Rounds</div></div>
+    <div class="stat-card"><div class="stat-val" id="sv2">847</div><div class="stat-label">Verified Questions</div></div>
+    <div class="stat-card"><div class="stat-val" id="sv3">94%</div><div class="stat-label">Resource Coverage</div></div>
+    <div class="stat-card"><div class="stat-val" id="sv4">4.1</div><div class="stat-label">Difficulty Score</div></div>
+  </div>
+
+  <!-- Content Tabs -->
+  <div class="content-tabs">
+    <div class="ctab active" onclick="switchTab('rounds')">📋 Interview Rounds</div>
+    <div class="ctab" onclick="switchTab('culture')">🌿 Work Culture</div>
+    <div class="ctab" onclick="switchTab('questions')">💡 Top Questions</div>
+    <div class="ctab" onclick="switchTab('prep')">📚 My Prep</div>
+  </div>
+
+  <!-- TAB: ROUNDS -->
+  <div class="tab-content active" id="tab-rounds">
+    <div class="rounds-list" id="roundsList"></div>
+  </div>
+
+  <!-- TAB: CULTURE -->
+  <div class="tab-content" id="tab-culture">
+    <div class="culture-grid">
+      <div class="culture-card">
+        <div class="culture-icon">🏗️</div>
+        <div class="culture-title">Work Structure</div>
+        <div class="culture-text">Flat hierarchy with strong emphasis on cross-functional collaboration. Engineers have significant autonomy in problem solving. 20% time policy encourages innovation.</div>
+        <div class="sentiment-bar"><div class="sentiment-fill" style="width:88%;background:var(--green)"></div></div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px">88% positive reviews</div>
+      </div>
+      <div class="culture-card">
+        <div class="culture-icon">⚖️</div>
+        <div class="culture-title">Work-Life Balance</div>
+        <div class="culture-text">Generally healthy WLB for engineers. Some teams (ads, infra) can be demanding. Flexible hours, remote work options for most roles.</div>
+        <div class="sentiment-bar"><div class="sentiment-fill" style="width:72%;background:var(--accent3)"></div></div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px">72% satisfied employees</div>
+      </div>
+      <div class="culture-card">
+        <div class="culture-icon">🚀</div>
+        <div class="culture-title">Growth & Learning</div>
+        <div class="culture-text">Exceptional L&D opportunities. Internal mobility between teams is common. Strong mentorship culture especially for new Googlers (Nooglers).</div>
+        <div class="sentiment-bar"><div class="sentiment-fill" style="width:91%;background:var(--green)"></div></div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px">91% positive</div>
+      </div>
+      <div class="culture-card">
+        <div class="culture-icon">💰</div>
+        <div class="culture-title">Compensation</div>
+        <div class="culture-text">Top-tier comp with significant equity (RSUs). Annual bonuses, performance-based refreshes. Total comp highly competitive globally.</div>
+        <div class="sentiment-bar"><div class="sentiment-fill" style="width:85%;background:var(--green)"></div></div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px">85% satisfied</div>
+      </div>
+      <div class="culture-card">
+        <div class="culture-icon">🤝</div>
+        <div class="culture-title">Team Dynamics</div>
+        <div class="culture-text">Highly collaborative environment. Data-driven decision making. Diverse and inclusive culture with ERGs (Employee Resource Groups) for all backgrounds.</div>
+        <div class="sentiment-bar"><div class="sentiment-fill" style="width:79%;background:var(--accent3)"></div></div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px">79% positive</div>
+      </div>
+      <div class="culture-card">
+        <div class="culture-icon">🎯</div>
+        <div class="culture-title">Interview Culture</div>
+        <div class="culture-text">Structured process with Hiring Committee review. Decisions are objective and data-driven. Interviewers look for problem-solving approach, not just final answers.</div>
+        <div class="sentiment-bar"><div class="sentiment-fill" style="width:65%;background:var(--accent3)"></div></div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px">Moderately tough process</div>
+      </div>
+    </div>
+
+    <div class="glow-line"></div>
+
+    <div class="sec-header">
+      <div class="sec-title">Glassdoor Insights</div>
+      <div class="sec-line"></div>
+    </div>
+
+    <div class="two-col">
+      <div style="padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:14px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--green)">👍 Pros reported by employees</div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:8px">
+          <li style="font-size:12px;color:var(--muted);display:flex;gap:8px"><span>✓</span> World-class facilities & perks</li>
+          <li style="font-size:12px;color:var(--muted);display:flex;gap:8px"><span>✓</span> Brilliant and collaborative colleagues</li>
+          <li style="font-size:12px;color:var(--muted);display:flex;gap:8px"><span>✓</span> Work on impactful, global-scale products</li>
+          <li style="font-size:12px;color:var(--muted);display:flex;gap:8px"><span>✓</span> Excellent health & wellness benefits</li>
+          <li style="font-size:12px;color:var(--muted);display:flex;gap:8px"><span>✓</span> High autonomy for senior engineers</li>
+        </ul>
+      </div>
+      <div style="padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:14px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--red)">👎 Cons reported by employees</div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:8px">
+          <li style="font-size:12px;color:var(--muted);display:flex;gap:8px"><span>✗</span> Bureaucracy slows down decisions</li>
+          <li style="font-size:12px;color:var(--muted);display:flex;gap:8px"><span>✗</span> Promotion process can be opaque</li>
+          <li style="font-size:12px;color:var(--muted);display:flex;gap:8px"><span>✗</span> Large org makes visibility hard</li>
+          <li style="font-size:12px;color:var(--muted);display:flex;gap:8px"><span>✗</span> Some products sunset unexpectedly</li>
+          <li style="font-size:12px;color:var(--muted);display:flex;gap:8px"><span>✗</span> Layoff rounds in recent years</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: QUESTIONS -->
+  <div class="tab-content" id="tab-questions">
+    <div class="sec-header">
+      <div class="sec-title">High Probability Questions</div>
+      <div class="sec-line"></div>
+      <span style="font-size:11px;color:var(--muted)">Based on 1,200+ interview reports</span>
+    </div>
+
+    <div class="questions-grid" id="questionsList"></div>
+  </div>
+
+  <!-- TAB: PREP -->
+  <div class="tab-content" id="tab-prep">
+    <div class="progress-ring-wrap">
+      <svg width="80" height="80" class="ring-svg" viewBox="0 0 60 60">
+        <circle cx="30" cy="30" r="25" class="ring-track"/>
+        <circle cx="30" cy="30" r="25" class="ring-fill"/>
+        <text x="30" y="34" text-anchor="middle" class="ring-text" style="transform:rotate(90deg);transform-origin:30px 30px;transform-box:fill-box">70%</text>
+      </svg>
+      <div class="skill-rows">
+        <div class="skill-row">
+          <div class="skill-name" style="font-size:12px">Arrays & Strings</div>
+          <div class="skill-track"><div class="skill-fill" style="width:85%"></div></div>
+          <div class="skill-pct">85%</div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-name" style="font-size:12px">Trees & Graphs</div>
+          <div class="skill-track"><div class="skill-fill" style="width:60%"></div></div>
+          <div class="skill-pct">60%</div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-name" style="font-size:12px">Dynamic Prog.</div>
+          <div class="skill-track"><div class="skill-fill" style="width:40%"></div></div>
+          <div class="skill-pct">40%</div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-name" style="font-size:12px">System Design</div>
+          <div class="skill-track"><div class="skill-fill" style="width:55%"></div></div>
+          <div class="skill-pct">55%</div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-name" style="font-size:12px">Behavioural</div>
+          <div class="skill-track"><div class="skill-fill" style="width:90%"></div></div>
+          <div class="skill-pct">90%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-header">
+      <div class="sec-title">Adaptive Study Plan — Based on Your Progress</div>
+      <div class="sec-line"></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px" id="prepPlan"></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ============ PAGE: MOCK ============ -->
+<div id="page-mock" class="page">
+<div style="max-width:900px;margin:0 auto;padding:0 32px">
+
+  <!-- SETUP -->
+  <div class="mock-setup fade-in" id="mockSetup">
+    <div class="mock-setup-inner">
+      <div style="font-size:40px;margin-bottom:16px">🎙️</div>
+      <div class="mock-title">AI Mock Interview</div>
+      <div class="mock-sub">Simulate a real <strong id="mockCompanyName">Google</strong> interview. Our AI interviewer will evaluate your answers, body language & communication.</div>
+
+      <div style="font-size:13px;color:var(--muted);margin-bottom:16px;text-align:left;font-weight:600">Select Interview Round:</div>
+      <div class="round-selector" id="mockRoundSelector"></div>
+
+      <div style="display:flex;align-items:center;gap:16px;margin:24px 0;padding:16px;background:var(--surface2);border-radius:12px;text-align:left">
+        <div style="font-size:24px">🔒</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:4px">Proctored Environment</div>
+          <div style="font-size:11px;color:var(--muted)">Your mic & camera will be monitored. Anti-cheating AI ensures interview integrity. Questions are unique — different from practice material.</div>
+        </div>
+      </div>
+
+      <button class="start-interview-btn" onclick="startInterview()">
+        🚀 Begin Interview
+      </button>
+    </div>
+  </div>
+
+  <!-- ACTIVE INTERVIEW -->
+  <div class="mock-active" id="mockActive">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800" id="activeRoundTitle">Round 1: Phone Screen</div>
+        <div style="font-size:12px;color:var(--muted)">Question <span id="qNum">1</span> of <span id="qTotal">4</span></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span style="font-size:12px;color:var(--muted)">⏱ Interview time:</span>
+        <div class="timer-display" id="interviewTimer">00:00</div>
+      </div>
+    </div>
+
+    <div class="interview-arena">
+      <div class="video-box interviewer-box">
+        <div class="ai-avatar">🤖</div>
+        <div class="speaking-indicator" id="speakingInd">
+          <div class="speaking-bar" style="height:6px"></div>
+          <div class="speaking-bar" style="height:12px"></div>
+          <div class="speaking-bar" style="height:8px"></div>
+          <div class="speaking-bar" style="height:16px"></div>
+          <div class="speaking-bar" style="height:10px"></div>
+        </div>
+        <div class="video-label">🤖 AI Interviewer — Google Recruiter</div>
+      </div>
+      <div class="video-box user-video-box">
+        <div style="font-size:48px;opacity:0.3">📷</div>
+        <div style="font-size:12px;color:var(--muted)">Camera access required</div>
+        <button onclick="requestCamera(this)" style="padding:8px 16px;background:var(--accent2);border:none;border-radius:8px;color:white;cursor:pointer;font-size:12px;font-family:'DM Sans',sans-serif">Enable Camera</button>
+        <div class="proctoring-badge" id="procBadge" style="display:none">
+          <div class="proctor-dot"></div> LIVE
+        </div>
+        <div class="video-label">You</div>
+      </div>
+    </div>
+
+    <div class="question-box">
+      <div class="q-label">Current Question</div>
+      <div class="question-text" id="mockQuestion">Loading question...</div>
+    </div>
+
+    <div class="answer-controls">
+      <button class="record-btn" id="recordBtn" onclick="toggleRecord(this)" title="Click to stop recording">🔴</button>
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:2px">Recording answer...</div>
+        <div class="timer-display" id="answerTimer" style="font-size:18px">00:00</div>
+      </div>
+      <button class="next-btn-mock" onclick="nextQuestion()">Next Question →</button>
+    </div>
+
+    <div style="margin-top:16px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px">AI Analysis (real-time):</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="aiAnalysis">
+        <span style="padding:4px 10px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);border-radius:6px;font-size:11px;color:var(--green)">✓ Good eye contact</span>
+        <span style="padding:4px 10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);border-radius:6px;font-size:11px;color:var(--accent3)">⚡ Speak slower</span>
+        <span style="padding:4px 10px;background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.2);border-radius:6px;font-size:11px;color:var(--accent)">📊 Structured answer</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ============ PAGE: FEEDBACK ============ -->
+<div id="page-feedback" class="page">
+<div style="max-width:900px;margin:0 auto;padding:0 32px">
+
+  <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-bottom:8px;letter-spacing:-0.5px">📊 Interview Feedback</div>
+  <div style="font-size:14px;color:var(--muted);margin-bottom:32px">Google · Software Engineer · Phone Screen Round</div>
+
+  <!-- Score -->
+  <div class="feedback-card fade-in">
+    <div class="score-display">
+      <div class="score-circle">
+        <div class="score-inner">
+          <div class="score-num">72</div>
+          <div class="score-max">/100</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:4px">Good Performance 🎉</div>
+        <div style="font-size:13px;color:var(--muted);max-width:400px;line-height:1.6">You demonstrated solid problem-solving fundamentals. Focus on improving time complexity analysis and structuring behavioral answers using STAR method.</div>
+      </div>
+    </div>
+
+    <div class="feedback-metrics">
+      <div class="metric">
+        <div class="metric-val" style="color:var(--green)">B+</div>
+        <div class="metric-label">Technical</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val" style="color:var(--accent3)">B</div>
+        <div class="metric-label">Communication</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val" style="color:var(--green)">A-</div>
+        <div class="metric-label">Confidence</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val" style="color:var(--accent)">B+</div>
+        <div class="metric-label">Clarity</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Body Language -->
+  <div class="feedback-card fade-in">
+    <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:16px">🧍 Body Language & Delivery Analysis</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+      <div style="padding:14px;background:var(--surface2);border-radius:10px">
+        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Eye Contact</div>
+        <div style="font-size:18px;font-weight:700;color:var(--green)">78%</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">Maintain 85%+ for best impression</div>
+      </div>
+      <div style="padding:14px;background:var(--surface2);border-radius:10px">
+        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Speaking Pace</div>
+        <div style="font-size:18px;font-weight:700;color:var(--accent3)">142 wpm</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">Ideal: 120–135 wpm. Slow down slightly.</div>
+      </div>
+      <div style="padding:14px;background:var(--surface2);border-radius:10px">
+        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Filler Words</div>
+        <div style="font-size:18px;font-weight:700;color:var(--accent3)">14×</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">"um", "like", "basically" — reduce these</div>
+      </div>
+      <div style="padding:14px;background:var(--surface2);border-radius:10px">
+        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Posture</div>
+        <div style="font-size:18px;font-weight:700;color:var(--green)">Good</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">Upright and engaged throughout</div>
+      </div>
+      <div style="padding:14px;background:var(--surface2);border-radius:10px">
+        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Smile/Warmth</div>
+        <div style="font-size:18px;font-weight:700;color:var(--green)">Natural</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">Good rapport signals detected</div>
+      </div>
+      <div style="padding:14px;background:var(--surface2);border-radius:10px">
+        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Cheating Detect</div>
+        <div style="font-size:18px;font-weight:700;color:var(--green)">✓ Clear</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">No suspicious activity flagged</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q&A Feedback -->
+  <div class="feedback-card fade-in">
+    <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:16px">💬 Question-wise Feedback</div>
+    <div class="feedback-qa">
+      <div class="qa-item improve">
+        <div class="qa-q">Q1: What is your greatest technical challenge and how did you overcome it?</div>
+        <div class="qa-given">Your answer: <span>Talked about debugging a production issue at internship, fixed it using logs...</span></div>
+        <div class="qa-ideal" style="color:var(--accent3)">⚡ What to improve: Use STAR format — Situation, Task, Action, Result. Quantify the impact (e.g., "reduced downtime by 40%"). Your answer lacked the Result step.</div>
+        <div class="qa-tip">💡 Tip: Always end behavioral answers with a measurable outcome and what you learned.</div>
+      </div>
+
+      <div class="qa-item correct">
+        <div class="qa-q">Q2: Reverse a linked list in O(n) time.</div>
+        <div class="qa-given">Your answer: <span>Iterative approach with three pointers, talked through edge cases, correct O(n) time O(1) space.</span></div>
+        <div class="qa-ideal" style="color:var(--green)">✅ Excellent! Correct solution, good walkthrough, mentioned edge cases (empty list, single node). Strong answer.</div>
+        <div class="qa-tip">💡 Bonus: Mentioning recursive approach as an alternative would make it outstanding.</div>
+      </div>
+
+      <div class="qa-item improve">
+        <div class="qa-q">Q3: Why do you want to work at Google?</div>
+        <div class="qa-given">Your answer: <span>Good company, good salary, like the culture...</span></div>
+        <div class="qa-ideal" style="color:var(--accent3)">⚡ Too generic. Research specific Google products or teams. Connect your interests to Google's mission ("organize world's information").</div>
+        <div class="qa-tip">💡 Tip: "I've used Google Maps APIs in my project and want to contribute to how billions navigate cities."</div>
+      </div>
+
+      <div class="qa-item correct">
+        <div class="qa-q">Q4: Find the two numbers in an array that sum to a target.</div>
+        <div class="qa-given">Your answer: <span>HashMap approach, O(n) time complexity, handled duplicates and edge cases.</span></div>
+        <div class="qa-ideal" style="color:var(--green)">✅ Perfect. Started with brute force, optimized to hash map, explained trade-offs clearly.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Next Steps -->
+  <div class="feedback-card fade-in">
+    <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:16px">🎯 Recommended Next Steps</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="padding:14px;background:var(--surface2);border-radius:10px;display:flex;gap:12px;align-items:center">
+        <span style="font-size:20px">📖</span>
+        <div>
+          <div style="font-size:13px;font-weight:600">Practice STAR method for behavioral answers</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">Go through 10 behavioral questions with our structured templates</div>
+        </div>
+        <button class="btn btn-outline" style="margin-left:auto;white-space:nowrap">Start →</button>
+      </div>
+      <div style="padding:14px;background:var(--surface2);border-radius:10px;display:flex;gap:12px;align-items:center">
+        <span style="font-size:20px">🔁</span>
+        <div>
+          <div style="font-size:13px;font-weight:600">Redo Phone Screen with harder questions</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">Take another round — questions will be unique, harder set</div>
+        </div>
+        <button class="btn btn-mock" style="margin-left:auto;white-space:nowrap" onclick="showPage('mock')">Retry →</button>
+      </div>
+      <div style="padding:14px;background:var(--surface2);border-radius:10px;display:flex;gap:12px;align-items:center">
+        <span style="font-size:20px">🏗️</span>
+        <div>
+          <div style="font-size:13px;font-weight:600">Move to Round 2: Technical Interview</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">You're ready for the next round based on your performance</div>
+        </div>
+        <button class="btn btn-primary" style="margin-left:auto;white-space:nowrap">Next Round →</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ============ DATA ============
+const COMPANIES = {
+  'google': {
+    name: 'Google LLC', logo: '🔍', rounds: 6, questions: 847, coverage: '94%', difficulty: '4.1',
+    roundData: [
+      { num: 1, title: 'Resume Screening', badge: 'Automated', desc: 'ATS + recruiter review. Focus: relevant experience, keywords, project quality. 15–20 min review.', topics: ['Resume Keywords', 'Project Impact', 'FAANG Format'], type: 'screening' },
+      { num: 2, title: 'Online Assessment (OA)', badge: 'DSA', desc: '2 coding questions in 90 min on Google platform. Tests arrays, strings, graphs, DP. Medium-Hard level.', topics: ['Arrays', 'Strings', 'BFS/DFS', 'DP', 'HashMaps'], type: 'coding' },
+      { num: 3, title: 'Phone Screen', badge: 'Coding', desc: '45–60 min with engineer. 1–2 coding problems. Must explain thought process clearly. Tests fundamentals.', topics: ['Linked Lists', 'Binary Search', 'Two Pointers', 'Recursion'], type: 'technical' },
+      { num: 4, title: 'Technical Onsite (×4)', badge: 'Hard', desc: 'Four 45-min coding rounds. Focus on optimal solutions, edge cases, clean code. High difficulty.', topics: ['Trees', 'Graphs', 'DP', 'Sliding Window', 'System Design basics'], type: 'onsite' },
+      { num: 5, title: 'System Design', badge: 'Design', desc: 'Design scalable systems (YouTube, URL shortener, etc.). Covers scalability, databases, CAP theorem, APIs.', topics: ['Load Balancing', 'Caching', 'SQL vs NoSQL', 'Microservices', 'CDN'], type: 'design' },
+      { num: 6, title: 'Behavioural (Googliness)', badge: 'Soft Skills', desc: 'Assess culture fit, leadership, conflict resolution. Use STAR format. Google values collaboration and humility.', topics: ['STAR Method', 'Leadership', 'Conflict', 'Googleyness', 'Teamwork'], type: 'behavioral' },
+    ]
+  },
+  'amazon': {
+    name: 'Amazon.com Inc', logo: '📦', rounds: 5, questions: 1024, coverage: '91%', difficulty: '4.3',
+    roundData: [
+      { num: 1, title: 'Resume Screening', badge: 'HR', desc: 'ATS screening focused on impact metrics. Amazon values quantified achievements.', topics: ['Impact Numbers', 'STAR in Resume', 'Leadership Principles'], type: 'screening' },
+      { num: 2, title: 'Online Assessment', badge: 'DSA', desc: '2 coding + 1 debugging + work simulation. Amazon-specific OA format.', topics: ['Arrays', 'Recursion', 'Work Simulation'], type: 'coding' },
+      { num: 3, title: 'Phone Screen', badge: 'Technical', desc: '45 min coding + LP questions. Strong LP focus — be ready with multiple STAR stories.', topics: ['Leadership Principles', 'DSA Basics', 'STAR Stories'], type: 'technical' },
+      { num: 4, title: 'Loop (Onsite ×5)', badge: 'Intense', desc: '5 rounds including Bar Raiser. Heavy LP focus (2 LP questions per round).', topics: ['16 Leadership Principles', 'System Design', 'Hard DSA', 'Bar Raiser'], type: 'onsite' },
+      { num: 5, title: 'Hiring Manager Chat', badge: 'Final', desc: 'Team fit, role expectations, career goals. Less technical.', topics: ['Team Fit', 'Role Clarity', 'Career Goals'], type: 'behavioral' },
+    ]
+  },
+  'microsoft': {
+    name: 'Microsoft Corp', logo: '🪟', rounds: 5, questions: 712, coverage: '89%', difficulty: '3.8',
+    roundData: [
+      { num: 1, title: 'HR Screening', badge: 'HR', desc: 'Resume review + culture check. Microsoft values growth mindset.', topics: ['Growth Mindset', 'Resume Quality', 'Role Match'], type: 'screening' },
+      { num: 2, title: 'Online Assessment', badge: 'OA', desc: 'Codility-based assessment. 2–3 coding problems, medium difficulty.', topics: ['Sorting', 'Strings', 'Basic DP'], type: 'coding' },
+      { num: 3, title: 'Technical Phone Screen', badge: 'Technical', desc: 'Coding + conceptual CS questions. OOP, data structures.', topics: ['OOP', 'DS Fundamentals', 'Problem Solving'], type: 'technical' },
+      { num: 4, title: 'Onsite (×4-5)', badge: 'Full Day', desc: 'Mix of coding, system design, and behavioral. As Appropriate role asks final.', topics: ['Coding', 'LLD', 'HLD', 'Behavioral', 'As Appropriate'], type: 'onsite' },
+      { num: 5, title: 'HR Final + Offer', badge: 'Offer', desc: 'Compensation discussion, expectations setting.', topics: ['Comp Negotiation', 'Team Selection', 'Start Date'], type: 'hr' },
+    ]
+  }
+};
+
+const MOCK_ROUNDS = [
+  { icon: '📞', name: 'Phone Screen', desc: 'DSA basics + intro' },
+  { icon: '💻', name: 'Technical Coding', desc: 'Hard DSA problems' },
+  { icon: '🏗️', name: 'System Design', desc: 'Scale & architecture' },
+  { icon: '🤝', name: 'Behavioural', desc: 'STAR method focus' },
+  { icon: '📋', name: 'Online Assessment', desc: 'Timed coding test' },
+  { icon: '👔', name: 'Hiring Manager', desc: 'Culture & team fit' },
+];
+
+const QUESTIONS = [
+  { prob: 'HIGH', text: 'Find two numbers in an array that sum to a target value.', type: 'DSA · Arrays', lc: '1', lcTitle: '#1 Two Sum' },
+  { prob: 'HIGH', text: 'Given a string, find the longest palindromic substring.', type: 'DSA · Strings', lc: '5', lcTitle: '#5 Longest Palindrome' },
+  { prob: 'HIGH', text: 'Design a URL shortener like bit.ly.', type: 'System Design', lc: null },
+  { prob: 'MED', text: 'Tell me about a time you handled a conflict with a teammate.', type: 'Behavioural · STAR', lc: null },
+  { prob: 'HIGH', text: 'Find the maximum depth of a binary tree.', type: 'DSA · Trees', lc: '104', lcTitle: '#104 Max Depth' },
+  { prob: 'MED', text: 'Clone a graph with N nodes and M edges.', type: 'DSA · Graphs', lc: '133', lcTitle: '#133 Clone Graph' },
+  { prob: 'MED', text: 'Implement LRU Cache with O(1) get and put operations.', type: 'DSA · Design', lc: '146', lcTitle: '#146 LRU Cache' },
+  { prob: 'LOW', text: 'Design Google Docs real-time collaboration system.', type: 'System Design · Hard', lc: null },
+  { prob: 'HIGH', text: 'Why do you want to work at Google specifically?', type: 'Behavioural', lc: null },
+  { prob: 'MED', text: 'Find all permutations of a given string.', type: 'DSA · Backtracking', lc: '46', lcTitle: '#46 Permutations' },
+];
+
+const MOCK_QUESTIONS = {
+  'Phone Screen': [
+    'Walk me through your background and why you applied for this role.',
+    'Implement a function to reverse a linked list.',
+    'What is the time complexity of binary search? Explain with an example.',
+    'Describe a challenging technical problem you solved recently.'
+  ],
+  'Technical Coding': [
+    'Given an array of integers, find the maximum subarray sum (Kadane\'s Algorithm).',
+    'Implement a min-heap from scratch.',
+    'Find all unique paths from top-left to bottom-right of an M×N grid.',
+    'Design a data structure that supports push, pop, and getMin in O(1) time.'
+  ],
+  'System Design': [
+    'Design YouTube — focus on video upload, storage, and streaming.',
+    'How would you design Twitter\'s news feed ranking system?',
+    'Design a distributed key-value store like Redis.',
+    'Walk me through how you\'d scale a URL shortener to 1 billion users.'
+  ],
+  'Behavioural': [
+    'Tell me about a time you disagreed with your manager. How did you handle it?',
+    'Describe a project where you had to learn something completely new under pressure.',
+    'Give an example of when you took ownership beyond your assigned role.',
+    'How do you prioritize when you have multiple competing deadlines?'
+  ]
+};
+
+const PREP_PLAN = [
+  { topic: 'Dynamic Programming', priority: 'HIGH', why: 'Your DP score is 40% — Google asks 2+ DP questions per round', resources: ['LeetCode DP Study Plan', 'NeetCode DP playlist'], color: 'var(--red)' },
+  { topic: 'System Design Fundamentals', priority: 'HIGH', why: 'SD round is mandatory for SWE roles. Cover caching, DBs, load balancing.', resources: ['Grokking the System Design Interview', 'ByteByteGo videos'], color: 'var(--accent3)' },
+  { topic: 'Trees & Graph Traversal', priority: 'MED', why: 'Your tree score is 60%. Practice BFS/DFS applications.', resources: ['LeetCode Trees tag (Medium)', 'NeetCode Trees section'], color: 'var(--accent2)' },
+  { topic: 'Behavioral (STAR Stories)', priority: 'MED', why: 'Googliness round needs 5+ STAR stories ready. Prep conflict, leadership, failure.', resources: ['Google Behavioral Guide (PDF)', 'STAR Method Worksheet'], color: 'var(--green)' },
+];
+
+// ============ STATE ============
+let currentCompany = 'google';
+let selectedMockRound = 'Phone Screen';
+let mockQuestions = [];
+let currentQIndex = 0;
+let interviewActive = false;
+let timerInterval = null;
+let answerInterval = null;
+let totalSeconds = 0;
+let answerSeconds = 0;
+
+// ============ INIT ============
+document.addEventListener('DOMContentLoaded', () => {
+  createParticles();
+  renderRounds();
+  renderQuestions();
+  renderPrepPlan();
+  renderMockRounds();
+});
+
+function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (8 + Math.random() * 12) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.opacity = Math.random() * 0.5;
+    container.appendChild(p);
+  }
+}
+
+// ============ NAVIGATION ============
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const map = { home: 0, company: 1, mock: 2, feedback: 3 };
+  if (map[id] !== undefined) tabs[map[id]].classList.add('active');
+}
+
+function goCompany() {
+  const val = document.getElementById('mainSearch').value.trim().toLowerCase();
+  goCompanyName(val || 'google');
+}
+
+function goCompanyName(name) {
+  const key = name.toLowerCase();
+  currentCompany = COMPANIES[key] ? key : 'google';
+  const data = COMPANIES[currentCompany];
+  document.getElementById('breadcompany').textContent = data.name;
+  document.getElementById('compLogo').textContent = data.logo;
+  document.getElementById('compName').textContent = data.name;
+  document.getElementById('sv1').textContent = data.rounds;
+  document.getElementById('sv2').textContent = data.questions;
+  document.getElementById('sv3').textContent = data.coverage;
+  document.getElementById('sv4').textContent = data.difficulty;
+  document.getElementById('mockCompanyName').textContent = data.name;
+  renderRounds();
+  showPage('company');
+  // Reset tabs
+  document.querySelectorAll('.ctab').forEach((t, i) => t.classList.toggle('active', i === 0));
+  document.querySelectorAll('.tab-content').forEach((t, i) => t.classList.toggle('active', i === 0));
+}
+
+// ============ TABS ============
+function switchTab(name) {
+  document.querySelectorAll('.ctab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// ============ RENDER ROUNDS ============
+function renderRounds() {
+  const data = COMPANIES[currentCompany];
+  const container = document.getElementById('roundsList');
+  container.innerHTML = data.roundData.map((r, i) => `
+    <div class="round-card ${i === 2 ? 'active-round' : ''} fade-in" style="animation-delay:${i * 0.08}s">
+      <div class="round-header">
+        <div class="round-title-row">
+          <div class="round-num">R${r.num}</div>
+          <div class="round-title">${r.title}</div>
+        </div>
+        <span class="round-badge">${r.badge}</span>
+      </div>
+      <p class="round-desc">${r.desc}</p>
+      <div class="round-topics">
+        ${r.topics.map(t => `<span class="topic-pill">${t}</span>`).join('')}
+      </div>
+      <div class="round-actions">
+        <button class="btn btn-outline" onclick="alert('Opening prep material for ${r.title}...')">📚 Study Material</button>
+        <button class="btn btn-mock" onclick="goMock('${r.title}')">🎤 Mock This Round</button>
+        ${r.type === 'coding' ? `<a class="lc-link" href="https://leetcode.com/tag/" target="_blank">🟡 LeetCode Qs</a>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function goMock(roundName) {
+  showPage('mock');
+  const cards = document.querySelectorAll('.rs-card');
+  cards.forEach(c => {
+    c.classList.toggle('selected', c.dataset.round === roundName);
+  });
+  if (cards.length) selectedMockRound = roundName;
+}
+
+// ============ RENDER QUESTIONS ============
+function renderQuestions() {
+  const container = document.getElementById('questionsList');
+  container.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card fade-in" style="animation-delay:${i * 0.05}s">
+      <div class="q-prob ${q.prob === 'HIGH' ? 'prob-high' : q.prob === 'MED' ? 'prob-med' : 'prob-low'}">
+        ${q.prob}
+      </div>
+      <div class="q-content">
+        <div class="q-text">${q.text}</div>
+        <div class="q-meta">
+          <span class="q-type">${q.type}</span>
+          ${q.lc ? `<a class="lc-link" href="https://leetcode.com/problems/${q.lcTitle.replace(/^#\d+ /, '').toLowerCase().replace(/ /g, '-')}/" target="_blank">🟡 LC ${q.lcTitle}</a>` : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============ RENDER PREP PLAN ============
+function renderPrepPlan() {
+  const container = document.getElementById('prepPlan');
+  container.innerHTML = PREP_PLAN.map((p, i) => `
+    <div style="padding:20px;background:var(--surface);border:1px solid var(--border);border-left:3px solid ${p.color};border-radius:12px;display:flex;gap:16px;align-items:flex-start;animation:fadeIn 0.4s ease ${i * 0.1}s both">
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <span style="font-size:14px;font-weight:700">${p.topic}</span>
+          <span style="padding:2px 8px;background:rgba(239,68,68,0.1);color:${p.priority === 'HIGH' ? 'var(--red)' : 'var(--accent3)'};font-size:10px;font-weight:700;border-radius:4px">${p.priority}</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px">${p.why}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${p.resources.map(r => `<span style="padding:4px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;font-size:11px;cursor:pointer;color:var(--accent)">${r}</span>`).join('')}
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="alert('Starting ${p.topic} prep module...')" style="white-space:nowrap">Start →</button>
+    </div>
+  `).join('');
+}
+
+// ============ MOCK INTERVIEW ============
+function renderMockRounds() {
+  const container = document.getElementById('mockRoundSelector');
+  container.innerHTML = MOCK_ROUNDS.map(r => `
+    <div class="rs-card ${r.name === selectedMockRound ? 'selected' : ''}" data-round="${r.name}" onclick="selectMockRound(this, '${r.name}')">
+      <div class="rs-icon">${r.icon}</div>
+      <div class="rs-name">${r.name}</div>
+      <div class="rs-desc">${r.desc}</div>
+    </div>
+  `).join('');
+}
+
+function selectMockRound(el, name) {
+  document.querySelectorAll('.rs-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedMockRound = name;
+}
+
+function startInterview() {
+  mockQuestions = MOCK_QUESTIONS[selectedMockRound] || MOCK_QUESTIONS['Phone Screen'];
+  currentQIndex = 0;
+  document.getElementById('mockSetup').style.display = 'none';
+  document.getElementById('mockActive').classList.add('show');
+  document.getElementById('activeRoundTitle').textContent = 'Round: ' + selectedMockRound;
+  document.getElementById('qTotal').textContent = mockQuestions.length;
+  showQuestion();
+  startTimers();
+}
+
+function showQuestion() {
+  document.getElementById('qNum').textContent = currentQIndex + 1;
+  document.getElementById('mockQuestion').textContent = mockQuestions[currentQIndex];
+  answerSeconds = 0;
+  document.getElementById('answerTimer').textContent = '00:00';
+}
+
+function nextQuestion() {
+  if (currentQIndex < mockQuestions.length - 1) {
+    currentQIndex++;
+    showQuestion();
+  } else {
+    endInterview();
+  }
+}
+
+function endInterview() {
+  clearInterval(timerInterval);
+  clearInterval(answerInterval);
+  showPage('feedback');
+}
+
+function startTimers() {
+  totalSeconds = 0;
+  timerInterval = setInterval(() => {
+    totalSeconds++;
+    document.getElementById('interviewTimer').textContent = formatTime(totalSeconds);
+  }, 1000);
+
+  answerInterval = setInterval(() => {
+    answerSeconds++;
+    document.getElementById('answerTimer').textContent = formatTime(answerSeconds);
+  }, 1000);
+}
+
+function formatTime(s) {
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+
+function toggleRecord(btn) {
+  btn.textContent = btn.textContent === '🔴' ? '⏸️' : '🔴';
+}
+
+function requestCamera(btn) {
+  btn.textContent = '✓ Enabled';
+  btn.style.background = 'var(--green)';
+  document.getElementById('procBadge').style.display = 'flex';
+  
+  // Simulate camera enabled
+  const box = btn.closest('.video-box');
+  box.style.background = 'linear-gradient(135deg, rgba(16,185,129,0.05), var(--surface))';
+  box.style.borderColor = 'rgba(16,185,129,0.3)';
+}
+</script>
+</body>
+</html>
